@@ -398,6 +398,12 @@ a.card { text-decoration: none; color: inherit; }
   padding: 5px 14px; border-radius: 999px;
   border: 1px solid var(--border); background: transparent; color: var(--text-muted);
   transition: color .15s, border-color .15s;
+  display: inline-flex; align-items: baseline; gap: var(--space-2);
+}
+
+/* 分類按鈕上的筆數 —— 年份按鈕本來就看得出範圍，分類則否 */
+.timeline-filter__count {
+  font-size: .75rem; opacity: .65; font-variant-numeric: tabular-nums;
 }
 @media (hover: hover) {
   .timeline-filter button:hover { color: var(--blue); border-color: var(--blue); }
