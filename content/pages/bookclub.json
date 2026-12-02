@@ -22,6 +22,7 @@
     {
       "type": "cards",
       "title": "近期活動",
+      "style": "swipe",
       "items": [
         {
           "meta": "2026/11/29（日）· 年度大聚",
