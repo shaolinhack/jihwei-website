@@ -137,6 +137,10 @@
         {
           "label": "Aerobics",
           "icon": "heart-pulse"
+        },
+        {
+          "label": "Golf",
+          "icon": "flag-triangle-right"
         }
       ],
       "background": "subtle"
