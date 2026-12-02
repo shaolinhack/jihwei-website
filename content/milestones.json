@@ -362,6 +362,24 @@
       "title": "如何開書聚工作坊"
     },
     {
+      "date": "110.12",
+      "title": "[HPX 歲末小年會派對](/event/year-end-party)",
+      "tags": [
+        "輕鬆聚"
+      ]
+    },
+    {
+      "date": "110.10-12",
+      "title": "[高雄羽球團 輕鬆聚](/event/badminton)",
+      "tags": [
+        "輕鬆聚"
+      ]
+    },
+    {
+      "date": "110.03",
+      "title": "[理財・投資・保險 書聚](/event/personal-finance)"
+    },
+    {
       "date": "109.12",
       "title": "[HP6KH 聖誕節大聚](/event/hp6kh)"
     },
@@ -373,6 +391,10 @@
     {
       "date": "109.11",
       "title": "[HPX 2.0 分享會](/event/hpx-2-0)"
+    },
+    {
+      "date": "109.06",
+      "title": "[2020 高雄最後戰役－向知識學習者致敬](/event/knowledge-tribute)"
     },
     {
       "date": "109.04",
@@ -392,6 +414,13 @@
       "highlight": true
     },
     {
+      "date": "108.11",
+      "title": "[太魯閣峽谷馬拉松 輕鬆聚](/event/taroko-marathon)",
+      "tags": [
+        "輕鬆聚"
+      ]
+    },
+    {
       "date": "108.10",
       "title": "[HPXKH 新人小聚](/event/newcomer-108-10)"
     },
@@ -408,8 +437,43 @@
       "title": "[《說出影響力》](/event/speak-with-impact)"
     },
     {
+      "date": "108.07",
+      "title": "[HPXKH Talk09－許于仁：桌遊沙盤](/event/talk09)",
+      "tags": [
+        "講座"
+      ]
+    },
+    {
       "date": "108.06",
       "title": "[《教學的技術》實踐分享會](/event/teaching-craft-share)"
+    },
+    {
+      "date": "108.05",
+      "title": "[草地野餐 輕鬆聚](/event/picnic)",
+      "tags": [
+        "輕鬆聚"
+      ]
+    },
+    {
+      "date": "108.05",
+      "title": "[HPXKH Talk08－劉憶先：簡報視覺化](/event/talk08)",
+      "tags": [
+        "講座"
+      ]
+    },
+    {
+      "date": "108.04",
+      "title": "[創業沙龍合辦《跟著伊恩去冒險》桌遊](/event/adventure-with-ian)",
+      "tags": [
+        "輕鬆聚"
+      ]
+    },
+    {
+      "date": "108.04",
+      "title": "[HPXKH Talk07－商沛宇：安寧心理照顧](/event/talk07)",
+      "tags": [
+        "講座"
+      ]
     },
     {
       "date": "108.03",
