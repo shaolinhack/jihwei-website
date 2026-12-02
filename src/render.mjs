@@ -507,7 +507,8 @@ const blocks = {
       ['quotes', 'swipe'].includes(b.style) ? ` cards--${b.style}` : ''
     }">
     ${items}
-    </div>
+    </div>${actions(b.actions) ? `
+    ${actions(b.actions)}` : ''}
   </div>
 </section>`;
   },
@@ -935,7 +936,7 @@ const blocks = {
     </div>`
       : '';
 
-    return `<section class="${sectionClass(b)}">
+    return `<section class="${sectionClass(b)}"${b.anchor ? ` id="${escapeHtml(b.anchor)}"` : ''}>
   <div class="container">
     <div class="prose prose--center">
       ${eyebrow(b.eyebrow)}
