@@ -194,6 +194,37 @@ function resolveData(page, { milestones, posts, podcast, books, travel, atlas, c
       return { ...block, items };
     }
 
+    // 旅程時間軸：和里程碑共用同一套 timeline 區塊，資料改從 travel.json 來。
+    // 每一趟旅程一筆，由新到舊 —— 洲別那份看的是「去過哪些地方」，
+    // 這份看的是「什麼時候去的」，同一批資料兩種讀法。
+    if (block.type === 'timeline' && block.source === '旅程') {
+      const flag = (code) =>
+        typeof code === 'string' && /^[A-Za-z]{2}$/.test(code)
+          ? String.fromCodePoint(
+              ...[...code.toUpperCase()].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65)
+            )
+          : '';
+
+      const trips = (Array.isArray(travel.countries) ? travel.countries : []).flatMap((c) =>
+        (Array.isArray(c.visits) ? c.visits : [])
+          .filter((v) => v.start)
+          .map((v) => {
+            const end = v.end && v.end !== v.start ? `–${v.end}` : '';
+            const cities = (Array.isArray(v.cities) ? v.cities : []).join('、');
+            const spots = (Array.isArray(v.spots) ? v.spots : []).join('、');
+            return {
+              date: `${v.start}${end}`,
+              sort: String(v.start),
+              title: `${flag(c.code)} ${c.name}`.trim(),
+              items: [cities, spots].filter(Boolean),
+            };
+          })
+      );
+
+      trips.sort((a, z) => z.sort.localeCompare(a.sort));
+      return { ...block, items: trips.map(({ sort, ...rest }) => rest) };
+    }
+
     if (block.type !== 'timeline' || !block.source) return block;
     const items = milestones[block.source];
     if (!items) {

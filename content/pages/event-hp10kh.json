@@ -1,0 +1,120 @@
+{
+  "title": "HP10KH × 好南人 Fun 學趣 聯合大聚「共」",
+  "description": "2026 HPX 高雄讀書會年度大聚，與好南人 Fun 學趣聯合舉辦。主題「共」——READ 共讀、LEARN 共學、CREATE 共創、THRIVE 共好。2026/11/29（日）13:00–16:30 於 WORK HUB 智能商務空間獅甲館，60 位額滿。",
+  "route": "/event/hp10kh",
+  "event": {
+    "name": "HP10KH × 好南人 Fun 學趣 聯合大聚「共」",
+    "startDate": "2026-11-29T13:00:00+08:00",
+    "endDate": "2026-11-29T16:30:00+08:00",
+    "location": "WORK HUB 智能商務空間 獅甲館，高雄市前鎮區中山二路 2 號 12 樓之 7",
+    "organizer": "HPX 高雄讀書會",
+    "price": "350",
+    "currency": "TWD"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "eyebrow": "HPX 高雄讀書會 · 年度大聚 · 2026",
+      "title": "HP10KH × 好南人 Fun 學趣 聯合大聚「共」",
+      "level": 1,
+      "body": [
+        "**書讓我們相遇。**",
+        "讀書會走到第十年。從前年的「聚」、去年的「遇」，到今年的「**共**」——今年再次攜手好南人 Fun 學趣，讓兩個社群的朋友聚在一起，聊閱讀、聊生活，也分享這一年各自的成長與收穫。",
+        "「如果一年只能參加一場讀書會活動，那麼，我們真心希望就是這一場。」"
+      ]
+    },
+    {
+      "type": "cards",
+      "title": "四個共",
+      "body": [
+        "今年的主題拆成四個部分，從一個人的閱讀，走到一群人的共好。"
+      ],
+      "background": "subtle",
+      "items": [
+        {
+          "meta": "READ",
+          "title": "共讀",
+          "body": "各自帶一本讀過、想推薦的書，在現場遇到它的下一個讀者。"
+        },
+        {
+          "meta": "LEARN",
+          "title": "共學",
+          "body": "主題分享與交流，把別人走過的路變成自己的捷徑。"
+        },
+        {
+          "meta": "CREATE",
+          "title": "共創",
+          "body": "兩個社群湊在一起，長出單獨一邊做不出來的東西。"
+        },
+        {
+          "meta": "THRIVE",
+          "title": "共好",
+          "body": "不是誰帶著誰，是一起往前。"
+        }
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "帶一本書來",
+      "body": [
+        "參加者請帶**一本自己讀過、想推薦的書**，現場分享交流，結束後帶回家。",
+        "當天會先介紹讀書會，接著由書友與講者做主題分享，中間安排交流與破冰。不管你是參加過很多次的老朋友，還是一直想來卻還沒踏出第一步的新朋友，都歡迎。"
+      ]
+    },
+    {
+      "type": "contact-list",
+      "title": "活動資訊",
+      "background": "subtle",
+      "items": [
+        {
+          "label": "日期",
+          "value": "2026/11/29（日）",
+          "icon": "calendar"
+        },
+        {
+          "label": "時間",
+          "value": "13:00 – 16:30",
+          "icon": "clock"
+        },
+        {
+          "label": "地點",
+          "value": "WORK HUB 智能商務空間 獅甲館（高雄市前鎮區中山二路 2 號 12 樓之 7）",
+          "icon": "globe"
+        },
+        {
+          "label": "人數",
+          "value": "60 位，額滿即截止",
+          "icon": "users-round"
+        },
+        {
+          "label": "費用",
+          "value": "每人 350 元（場地、道具、美工輸出與餐飲）",
+          "icon": "badge-check"
+        },
+        {
+          "label": "主辦",
+          "value": "HPX 高雄讀書會 × 好南人 Fun 學趣",
+          "icon": "mic"
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "title": "第十年，我們一起走到這裡",
+      "body": [
+        "這場活動已經結束。想看當天的紀錄或參加下一場，歡迎到讀書會官網與歷年活動紀錄逛逛。"
+      ],
+      "actions": [
+        {
+          "label": "HPX 高雄讀書會官網",
+          "href": "https://www.hpxkh.com/hp10kh/signup/",
+          "variant": "primary"
+        },
+        {
+          "label": "看讀書會活動紀錄",
+          "href": "/bookclub"
+        }
+      ]
+    }
+  ]
+}
