@@ -258,6 +258,42 @@ p:last-child { margin-bottom: 0; }
 .cards--quotes .card h3 { order: 1; font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.65rem); line-height: 1.6; letter-spacing: .02em; }
 .cards--quotes .card__meta { order: 2; margin: 0; font-size: .82rem; color: var(--text-muted); }
 .cards--quotes .card p:not(.card__meta) { order: 3; }
+/* 左右滑動版面。content/pages/*.json 的 cards 區塊加 "style": "swipe" 才會套用。
+   卡片多的時候是一條橫向軌道，少的時候自然排成一列 —— 不為了「輪播」硬塞箭頭或指示點。
+   ⚠️ 要放在上面那條「桌機固定三欄」之後：同樣是一個 class 的權重，寫在後面的才會贏。
+   （這裡改用 display:flex，grid-template-columns 本來就失效，但順序仍維持一致。） */
+.cards--swipe {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline-start: var(--space-5);
+  /* 捲軸與卡片外框之間留一點空間，不要壓在邊上 */
+  padding-bottom: var(--space-3);
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+.cards--swipe > * {
+  flex: 0 0 min(86%, 340px);
+  scroll-snap-align: start;
+}
+
+/* 手機上讓軌道延伸到螢幕邊緣，下一張會露出一角 —— 那是「可以滑」唯一的視覺提示 */
+@media (max-width: 700px) {
+  .cards--swipe {
+    margin-inline: calc(var(--space-5) * -1);
+    padding-inline: var(--space-5);
+  }
+}
+
+/* 桌機一次看三張，和原本的三欄格線對齊 */
+@media (min-width: 1000px) {
+  .cards--swipe > * { flex: 0 0 calc((100% - var(--space-5) * 2) / 3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cards--swipe { scroll-behavior: auto; }
+}
+
 /* 卡片列上面沒有標題時（例如部落格），不需要再多一段上距 */
 .cards:first-child { margin-top: 0; }
 .card {

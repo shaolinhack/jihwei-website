@@ -474,7 +474,10 @@ const blocks = {
     </div>`
         : ''
     }
-    <div class="cards${b.ratio === 'square' ? ' cards--square' : ''}${b.style === 'quotes' ? ' cards--quotes' : ''}">
+    <div class="cards${b.ratio === 'square' ? ' cards--square' : ''}${
+      // 白名單：class 名稱來自內容檔，不能讓它直接寫進 HTML
+      ['quotes', 'swipe'].includes(b.style) ? ` cards--${b.style}` : ''
+    }">
     ${items}
     </div>
   </div>
