@@ -317,6 +317,31 @@ const blocks = {
   },
 
   /** 文章頁抬頭：標題、日期、閱讀時間、封面 */
+  /**
+   * 社團原文照搬。text 一字不改、連換行都保留，所以這裡不跑 markdown，
+   * 只做 HTML 轉義，再用 white-space: pre-wrap 還原排版。
+   */
+  'post-original'(b) {
+    const meta = [b.author, b.date].filter(Boolean).map(escapeHtml).join(' · ');
+    const src = b.href && /^https?:\/\//.test(b.href)
+      ? `<a class="fbpost__src" href="${escapeHtml(b.href)}" target="_blank" rel="noopener noreferrer">看社團原文 →</a>`
+      : '';
+    return `<section class="${sectionClass(b)}">
+  <div class="container">
+    ${b.title ? `<div class="prose">${eyebrow(b.eyebrow)}${heading(b.title, b.level ?? 2)}${paragraphs(b.body)}</div>` : ''}
+    <article class="fbpost">
+      <header class="fbpost__head">
+        ${b.source ? `<p class="fbpost__group">${escapeHtml(b.source)}</p>` : ''}
+        ${meta ? `<p class="fbpost__meta">${meta}</p>` : ''}
+      </header>
+      <div class="fbpost__text">${escapeHtml(b.text ?? '')}</div>
+      ${image(b.image, ' class="fbpost__img"')}
+      ${src}
+    </article>
+  </div>
+</section>`;
+  },
+
   'post-header'(b) {
     const date = b.published ? new Date(b.published) : null;
     const iso = date ? date.toISOString().slice(0, 10) : '';

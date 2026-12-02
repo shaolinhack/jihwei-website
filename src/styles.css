@@ -1171,3 +1171,34 @@ textarea.field__input { resize: vertical; min-height: 96px; }
   padding: 10px var(--space-4);
 }
 .newsletter__form .field__input:focus { border-color: var(--accent); }
+
+/* 社團原文照搬：一字不改，所以排版也照原樣 pre-wrap 還原 */
+.fbpost {
+  max-width: 44rem;
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  padding: var(--space-5);
+  display: grid;
+  gap: var(--space-4);
+}
+.fbpost__head { display: grid; gap: 2px; }
+.fbpost__group { margin: 0; font-weight: 650; }
+.fbpost__meta { margin: 0; font-size: 0.875rem; color: var(--text-muted); }
+.fbpost__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+.fbpost__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.fbpost__src { font-size: 0.9375rem; }
+@media (max-width: 700px) {
+  .fbpost { padding: var(--space-4); }
+}
