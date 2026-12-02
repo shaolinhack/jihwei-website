@@ -93,8 +93,12 @@
       "actions": [
         {
           "label": "HPX 高雄讀書會官網",
-          "href": "https://www.hpxkh.com/hp10kh/signup/",
+          "href": "https://www.hpxkh.com/",
           "variant": "primary"
+        },
+        {
+          "label": "這場大聚的活動頁",
+          "href": "https://www.hpxkh.com/hp10kh/signup/"
         },
         {
           "label": "看讀書會活動紀錄",
