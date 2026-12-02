@@ -323,7 +323,10 @@ const blocks = {
    */
   'post-original'(b) {
     const meta = [b.author, b.date].filter(Boolean).map(escapeHtml).join(' · ');
-    const src = b.href && /^https?:\/\//.test(b.href)
+    // href 只留作出處紀錄，預設不渲染成連結：內文已經整段存在本站，
+    // 不要讓這一頁的可讀性綁在臉書還活著這件事上。
+    // 真的想放連結時才在內容檔寫 showSource: true。
+    const src = b.showSource === true && b.href && /^https?:\/\//.test(b.href)
       ? `<a class="fbpost__src" href="${escapeHtml(b.href)}" target="_blank" rel="noopener noreferrer">看社團原文 →</a>`
       : '';
     return `<section class="${sectionClass(b)}">
