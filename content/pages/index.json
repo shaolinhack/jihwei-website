@@ -224,7 +224,7 @@
       "source": "個人",
       "filter": true,
       "body": [
-        "點上方年份可以只看該年的紀錄。"
+        "點上方按鈕可以只看某幾年，或只看運動相關的紀錄。"
       ],
       "background": "subtle",
       "filterGroups": [
@@ -238,6 +238,9 @@
           "from": 108,
           "to": 110
         }
+      ],
+      "filterTags": [
+        "運動"
       ]
     },
     {

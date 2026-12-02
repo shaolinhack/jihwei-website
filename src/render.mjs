@@ -847,8 +847,15 @@ const blocks = {
       .map((item, index) => {
         const side = index % 2 === 0 ? 'left' : 'right';
         const sub = toArray(item.items);
+        // tags 讓頁面能多做分類篩選（例如只看運動）。寫成字串或陣列都接受。
+        const tags = (Array.isArray(item.tags) ? item.tags : item.tags ? [item.tags] : [])
+          .map(String)
+          .filter(Boolean);
+
         return `<li class="timeline__item reveal${item.highlight ? ' timeline__item--highlight' : ''}"
-        data-side="${side}" data-year="${escapeHtml(item.date.split('.')[0])}">
+        data-side="${side}" data-year="${escapeHtml(item.date.split('.')[0])}"${
+          tags.length ? ` data-tags="${escapeHtml(tags.join(' '))}"` : ''
+        }>
       <span class="timeline__marker"></span>
       <p class="timeline__date">${escapeHtml(item.date)}</p>
       <h3 class="timeline__title">${inline(item.title)}</h3>
@@ -872,10 +879,28 @@ const blocks = {
           .map((y) => `<button type="button" data-from="${y}" data-to="${y}" aria-pressed="false">${y} 年</button>`)
           .join('\n      ');
 
+    // 分類按鈕：和年份按鈕並存，按下去只看帶該標籤的項目。
+    // 頁面沒設 filterTags 就不會出現，其他時間軸維持原樣。
+    const tagButtons = toArray(b.filterTags)
+      .map((t) => {
+        const name = typeof t === 'string' ? t : t.tag;
+        const label = typeof t === 'string' ? t : t.label ?? t.tag;
+        const count = items.filter((i) => {
+          const tags = Array.isArray(i.tags) ? i.tags : i.tags ? [i.tags] : [];
+          return tags.map(String).includes(name);
+        }).length;
+        if (!count) return '';
+        return `<button type="button" data-tag="${escapeHtml(name)}" aria-pressed="false">` +
+          `${escapeHtml(label)}<span class="timeline-filter__count">${count}</span></button>`;
+      })
+      .filter(Boolean)
+      .join('\n      ');
+
     const filter = b.filter
-      ? `<div class="timeline-filter" role="group" aria-label="依年份篩選">
+      ? `<div class="timeline-filter" role="group" aria-label="篩選條件">
       <button type="button" data-all="true" aria-pressed="true">全部</button>
       ${buttons}
+      ${tagButtons}
     </div>`
       : '';
 
@@ -1150,14 +1175,22 @@ const BEHAVIOUR_SCRIPT = `<script>
       var button = event.target.closest('button');
       if (!button) return;
       var all = button.dataset.all === 'true';
+      var tag = button.dataset.tag;
       var from = Number(button.dataset.from);
       var to = Number(button.dataset.to);
       group.querySelectorAll('button').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b === button));
       });
       timeline.querySelectorAll('.timeline__item').forEach(function (item) {
-        var year = Number(item.dataset.year);
-        item.hidden = !all && (year < from || year > to);
+        if (all) {
+          item.hidden = false;
+        } else if (tag) {
+          var tags = (item.dataset.tags || '').split(' ');
+          item.hidden = tags.indexOf(tag) < 0;
+        } else {
+          var year = Number(item.dataset.year);
+          item.hidden = year < from || year > to;
+        }
       });
       // 篩選後可見項目的順序變了，左右交錯要重算。
       // 同時強制顯示：這些項目可能從未進入過視窗、淡入動畫還沒觸發，
