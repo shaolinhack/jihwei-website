@@ -1202,3 +1202,41 @@ textarea.field__input { resize: vertical; min-height: 96px; }
 @media (max-width: 700px) {
   .fbpost { padding: var(--space-4); }
 }
+
+/* 歷年紀錄的標題連結：用站上的藏青，跟左邊日期同一個色系。
+   紅色是重點色，整排四十幾條全紅會太吵，也會讓人以為是警示。 */
+.timeline__title a {
+  color: var(--blue);
+  text-decoration-color: var(--blue-line);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.timeline__title a:hover,
+.timeline__title a:focus-visible {
+  color: var(--blue-hover);
+  text-decoration-color: currentColor;
+}
+
+/* 標題與「看全部」連結同一列（仿讀書會官網的最新消息） */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.section-head > :is(h1, h2, h3) { margin: 0; }
+.section-head__link {
+  flex: none;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration-color: var(--blue-line);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.section-head__link:hover,
+.section-head__link:focus-visible {
+  color: var(--blue-hover);
+  text-decoration-color: currentColor;
+}

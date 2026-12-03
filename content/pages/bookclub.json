@@ -54,15 +54,12 @@
       "source": "書聚",
       "limit": 6,
       "body": [
-        "最近六場。想看全部，按下面的按鈕或直接往下捲。"
+        "最近六場。"
       ],
-      "actions": [
-        {
-          "label": "看全部活動紀錄 →",
-          "href": "#歷年紀錄",
-          "variant": "secondary"
-        }
-      ]
+      "headerAction": {
+        "label": "過往活動 →",
+        "href": "/bookclub/archive"
+      }
     },
     {
       "type": "timeline",
