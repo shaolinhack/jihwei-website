@@ -337,8 +337,8 @@ const blocks = {
         ${b.source ? `<p class="fbpost__group">${escapeHtml(b.source)}</p>` : ''}
         ${meta ? `<p class="fbpost__meta">${meta}</p>` : ''}
       </header>
-      <div class="fbpost__text">${escapeHtml(b.text ?? '')}</div>
       ${image(b.image, ' class="fbpost__img"')}
+      <div class="fbpost__text">${escapeHtml(b.text ?? '')}</div>
       ${src}
     </article>
   </div>
