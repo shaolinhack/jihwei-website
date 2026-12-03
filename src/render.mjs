@@ -337,8 +337,8 @@ const blocks = {
         ${b.source ? `<p class="fbpost__group">${escapeHtml(b.source)}</p>` : ''}
         ${meta ? `<p class="fbpost__meta">${meta}</p>` : ''}
       </header>
-      <div class="fbpost__text">${escapeHtml(b.text ?? '')}</div>
       ${image(b.image, ' class="fbpost__img"')}
+      <div class="fbpost__text">${escapeHtml(b.text ?? '')}</div>
       ${src}
     </article>
   </div>
@@ -507,7 +507,8 @@ const blocks = {
       ['quotes', 'swipe'].includes(b.style) ? ` cards--${b.style}` : ''
     }">
     ${items}
-    </div>
+    </div>${actions(b.actions) ? `
+    ${actions(b.actions)}` : ''}
   </div>
 </section>`;
   },
@@ -935,7 +936,7 @@ const blocks = {
     </div>`
       : '';
 
-    return `<section class="${sectionClass(b)}">
+    return `<section class="${sectionClass(b)}"${b.anchor ? ` id="${escapeHtml(b.anchor)}"` : ''}>
   <div class="container">
     <div class="prose prose--center">
       ${eyebrow(b.eyebrow)}

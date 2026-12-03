@@ -89,7 +89,9 @@ async function loadPages() {
  * 把區塊裡的 source 換成 content/ 底下的實際資料。
  * 時間軸這種會一直長的內容獨立成資料檔，頁面只要指名要哪一份就好。
  */
-function resolveData(page, { milestones, posts, podcast, books, travel, atlas, cityAtlas, majors }) {
+const toArrayLocal = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]);
+
+function resolveData(page, { milestones, posts, podcast, books, travel, atlas, cityAtlas, majors, allPages }) {
   // 文章頁在 content 裡是「一篇文章」的形狀（標題、日期、內文節點），
   // 而不是區塊陣列 —— 寫文章的人不該去組版面。這裡把它展開成區塊。
   if (page.layout === 'post') {
@@ -111,6 +113,29 @@ function resolveData(page, { milestones, posts, podcast, books, travel, atlas, c
 
   const blocks = (page.blocks ?? []).map((block) => {
     // 文章列表由 posts-index.json 產生，新增文章時列表自動跟著更新
+    // 近期活動：從歷年紀錄取最新幾筆有活動頁的，圖直接沿用該頁的貼文圖。
+    // 內容檔裡既有的 items 會排在前面（那幾張是手寫文案），其餘自動補滿 limit。
+    if (block.type === 'cards' && block.source === '書聚') {
+      const pageByRoute = new Map((allPages ?? []).map((pg) => [pg.route, pg]));
+      const imageOf = (route) => {
+        const blk = (pageByRoute.get(route)?.blocks ?? []).find((x) => x.type === 'post-original');
+        return blk?.image ? { src: blk.image.src, alt: blk.image.alt ?? '' } : undefined;
+      };
+      const manual = toArrayLocal(block.items);
+      const taken = new Set(manual.map((i) => i.href).filter(Boolean));
+      const auto = [];
+      for (const m of milestones['書聚'] ?? []) {
+        const link = /\[([^\]]+)\]\((\/[^)]+)\)/.exec(m.title ?? '');
+        if (!link) continue;
+        const [, label, href] = link;
+        if (taken.has(href)) continue;
+        taken.add(href);
+        auto.push({ meta: `民國 ${m.date}`, title: label, href, image: imageOf(href) });
+      }
+      const limit = Number.isFinite(block.limit) ? block.limit : 6;
+      return { ...block, items: [...manual, ...auto].slice(0, limit) };
+    }
+
     if (block.type === 'cards' && block.source === 'posts') {
       // 半年內發布的自動標「最新」。用日期判斷而不是固定標第一篇，
       // 站放久了才不會把三年前的文章一直掛著「最新」。
@@ -401,7 +426,7 @@ async function main() {
   // 2. 重寫版覆蓋（含由 podcast-index.json 自動產生的單集頁）
   const pages = [...(await loadPages()), ...episodePages(podcast)];
   for (const page of pages) {
-    await write(fileFromRoute(page.route), renderPage({ site, page: resolveData(page, { milestones, posts, podcast, books, travel, atlas, cityAtlas, majors }) }));
+    await write(fileFromRoute(page.route), renderPage({ site, page: resolveData(page, { milestones, posts, podcast, books, travel, atlas, cityAtlas, majors, allPages: pages }) }));
   }
 
   // 3. 設計系統與自備素材
