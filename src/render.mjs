@@ -512,42 +512,9 @@ const blocks = {
       .filter(Boolean)
       .join('\n      ');
 
-    // 篩選列：沿用時間軸那一套 class 與腳本（腳本會自己找同層的 .cards）
-    const cardYears = [...new Set(rawItems.map((i) => /(\d{3})\./.exec(i.meta ?? '')?.[1]).filter(Boolean))]
-      .sort()
-      .reverse();
-    const yearBtns = toArray(b.filterGroups).length
-      ? toArray(b.filterGroups)
-          .map(
-            (g) =>
-              `<button type="button" data-from="${g.from}" data-to="${g.to}" aria-pressed="false">` +
-              `${escapeHtml(g.label)}</button>`
-          )
-          .join('\n      ')
-      : cardYears
-          .map((y) => `<button type="button" data-from="${y}" data-to="${y}" aria-pressed="false">${y} 年</button>`)
-          .join('\n      ');
-    const tagBtns = toArray(b.filterTags)
-      .map((t) => {
-        const name = typeof t === 'string' ? t : t.tag;
-        const label = typeof t === 'string' ? t : t.label ?? t.tag;
-        const count = rawItems.filter((i) => {
-          const tg = Array.isArray(i.tags) ? i.tags : i.tags ? [i.tags] : [];
-          return tg.map(String).includes(name);
-        }).length;
-        if (!count) return '';
-        return `<button type="button" data-tag="${escapeHtml(name)}" aria-pressed="false">` +
-          `${escapeHtml(label)}<span class="timeline-filter__count">${count}</span></button>`;
-      })
-      .filter(Boolean)
-      .join('\n      ');
-    const cardFilter = b.filter
-      ? `<div class="timeline-filter" role="group" aria-label="篩選條件">
-      <button type="button" data-all="true" aria-pressed="true">全部</button>
-      ${yearBtns}
-      ${tagBtns}
-    </div>`
-      : '';
+    const cardFilter = filterBar(b, rawItems, {
+      yearOf: (i) => /(\d{3})\./.exec(i.meta ?? '')?.[1],
+    });
 
     return `<section class="${sectionClass(b)}">
   <div class="container">${
@@ -968,30 +935,7 @@ const blocks = {
           .map((y) => `<button type="button" data-from="${y}" data-to="${y}" aria-pressed="false">${y} 年</button>`)
           .join('\n      ');
 
-    // 分類按鈕：和年份按鈕並存，按下去只看帶該標籤的項目。
-    // 頁面沒設 filterTags 就不會出現，其他時間軸維持原樣。
-    const tagButtons = toArray(b.filterTags)
-      .map((t) => {
-        const name = typeof t === 'string' ? t : t.tag;
-        const label = typeof t === 'string' ? t : t.label ?? t.tag;
-        const count = items.filter((i) => {
-          const tags = Array.isArray(i.tags) ? i.tags : i.tags ? [i.tags] : [];
-          return tags.map(String).includes(name);
-        }).length;
-        if (!count) return '';
-        return `<button type="button" data-tag="${escapeHtml(name)}" aria-pressed="false">` +
-          `${escapeHtml(label)}<span class="timeline-filter__count">${count}</span></button>`;
-      })
-      .filter(Boolean)
-      .join('\n      ');
-
-    const filter = b.filter
-      ? `<div class="timeline-filter" role="group" aria-label="篩選條件">
-      <button type="button" data-all="true" aria-pressed="true">全部</button>
-      ${buttons}
-      ${tagButtons}
-    </div>`
-      : '';
+    const filter = filterBar(b, items, { yearOf: (i) => i.date.split('.')[0] });
 
     return `<section class="${sectionClass(b)}"${b.anchor ? ` id="${escapeHtml(b.anchor)}"` : ''}>
   <div class="container">
@@ -1177,7 +1121,71 @@ const blocks = {
   },
 };
 
-export const blockNames = Object.keys(blocks);
+export /**
+ * 兩層篩選列：上排選類型（大類），下排選年份（子按鈕），兩個條件取交集。
+ * 混在同一排時按鈕太多、也看不出年份和類型是兩種不同的篩法。
+ * 時間軸與卡片牆共用這一份，腳本會自己找同層的 .timeline 或 .cards。
+ */
+function filterBar(b, items, { yearOf }) {
+  if (!b.filter) return '';
+  const tagDefs = toArray(b.filterTags).map((t) =>
+    typeof t === 'string' ? { tag: t, label: t } : { tag: t.tag, label: t.label ?? t.tag }
+  );
+  const tagsOf = (i) => (Array.isArray(i.tags) ? i.tags : i.tags ? [i.tags] : []).map(String);
+  const known = tagDefs.map((t) => t.tag);
+
+  const countPlain = items.filter((i) => !tagsOf(i).some((x) => known.includes(x))).length;
+  const typeButtons = [
+    `<button type="button" data-type="all" aria-pressed="true">全部<span class="timeline-filter__count">${items.length}</span></button>`,
+    ...(known.length && countPlain
+      ? [
+          `<button type="button" data-type="__plain" aria-pressed="false">書聚` +
+            `<span class="timeline-filter__count">${countPlain}</span></button>`,
+        ]
+      : []),
+    ...tagDefs
+      .map((t) => {
+        const n = items.filter((i) => tagsOf(i).includes(t.tag)).length;
+        if (!n) return '';
+        return (
+          `<button type="button" data-type="${escapeHtml(t.tag)}" aria-pressed="false">` +
+          `${escapeHtml(t.label)}<span class="timeline-filter__count">${n}</span></button>`
+        );
+      })
+      .filter(Boolean),
+  ].join('\n        ');
+
+  const groups = toArray(b.filterGroups);
+  const years = [...new Set(items.map(yearOf).filter(Boolean))].sort().reverse();
+  const yearButtons = (groups.length
+    ? groups.map((g) => ({ label: g.label, from: g.from, to: g.to }))
+    : years.map((y) => ({ label: `${y} 年`, from: y, to: y }))
+  )
+    .map(
+      (g) =>
+        `<button type="button" data-from="${g.from}" data-to="${g.to}" aria-pressed="false">` +
+        `${escapeHtml(g.label)}</button>`
+    )
+    .join('\n        ');
+
+  const typeRow = known.length
+    ? `<div class="timeline-filter__row" data-role="type">
+        ${typeButtons}
+      </div>`
+    : '';
+  const yearRow = yearButtons
+    ? `<div class="timeline-filter__row" data-role="year">
+        <button type="button" data-all="true" aria-pressed="true">不分年份</button>
+        ${yearButtons}
+      </div>`
+    : '';
+  if (!typeRow && !yearRow) return '';
+  return `<div class="timeline-filter" role="group" aria-label="篩選條件">
+      ${[typeRow, yearRow].filter(Boolean).join('\n      ')}
+    </div>`;
+}
+
+const blockNames = Object.keys(blocks);
 
 export function renderBlock(block) {
   const fn = blocks[block?.type];
@@ -1258,40 +1266,56 @@ const BEHAVIOUR_SCRIPT = `<script>
   })();
 
   document.querySelectorAll('.timeline-filter').forEach(function (group) {
-    var timeline = group.parentElement.querySelector('.timeline, .cards');
-    if (!timeline) return;
+    var list = group.parentElement.querySelector('.timeline, .cards');
+    if (!list) return;
     var ITEM = '.timeline__item, .card';
-    group.addEventListener('click', function (event) {
-      var button = event.target.closest('button');
-      if (!button) return;
-      var all = button.dataset.all === 'true';
-      var tag = button.dataset.tag;
-      var from = Number(button.dataset.from);
-      var to = Number(button.dataset.to);
-      group.querySelectorAll('button').forEach(function (b) {
-        b.setAttribute('aria-pressed', String(b === button));
-      });
-      timeline.querySelectorAll(ITEM).forEach(function (item) {
-        if (all) {
-          item.hidden = false;
-        } else if (tag) {
-          var tags = (item.dataset.tags || '').split(' ');
-          item.hidden = tags.indexOf(tag) < 0;
-        } else {
-          var year = Number(item.dataset.year);
-          item.hidden = year < from || year > to;
+    // 兩排各自記一個條件，顯示與否取交集。
+    // 混在同一排的話，選了「講座」就看不到年份、選了年份又丟掉類型。
+    var state = { type: 'all', from: null, to: null };
+
+    function apply() {
+      list.querySelectorAll(ITEM).forEach(function (item) {
+        var tags = (item.dataset.tags || '').split(' ').filter(Boolean);
+        var typeOk =
+          state.type === 'all' ||
+          (state.type === '__plain' ? tags.length === 0 : tags.indexOf(state.type) >= 0);
+        var yearOk = true;
+        if (state.from !== null) {
+          var y = Number(item.dataset.year);
+          yearOk = !(y < state.from || y > state.to);
         }
+        item.hidden = !(typeOk && yearOk);
       });
       // 篩選後可見項目的順序變了，左右交錯要重算。
       // 同時強制顯示：這些項目可能從未進入過視窗、淡入動畫還沒觸發，
       // 篩選後會變成「佔著位置卻看不見」，在時間軸上留下一段空白。
       var visible = 0;
-      timeline.querySelectorAll(ITEM).forEach(function (item) {
+      list.querySelectorAll(ITEM).forEach(function (item) {
         if (item.hidden) return;
         item.dataset.side = visible % 2 === 0 ? 'left' : 'right';
         item.classList.add('is-visible');
         visible++;
       });
+    }
+
+    group.addEventListener('click', function (event) {
+      var button = event.target.closest('button');
+      if (!button) return;
+      var row = button.closest('.timeline-filter__row');
+      if (!row) return;
+      row.querySelectorAll('button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b === button));
+      });
+      if (row.dataset.role === 'type') {
+        state.type = button.dataset.type || 'all';
+      } else if (button.dataset.all === 'true') {
+        state.from = null;
+        state.to = null;
+      } else {
+        state.from = Number(button.dataset.from);
+        state.to = Number(button.dataset.to);
+      }
+      apply();
     });
   });
 
