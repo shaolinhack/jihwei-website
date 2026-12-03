@@ -119,14 +119,25 @@ function resolveData(page, { milestones, posts, podcast, books, travel, atlas, c
       const pageByRoute = new Map((allPages ?? []).map((pg) => [pg.route, pg]));
       const postOf = (route) =>
         (pageByRoute.get(route)?.blocks ?? []).find((x) => x.type === 'post-original');
+      // 有些活動頁不是原文頁（HP10KH、VIBE CODING 是自己寫的版面），
+      // 抓不到 post-original 就退而求其次：活動資料的圖 → 頁面裡第一張圖。
       const imageOf = (route) => {
+        const pg = pageByRoute.get(route);
         const blk = postOf(route);
-        return blk?.image ? { src: blk.image.src, alt: blk.image.alt ?? '' } : undefined;
+        if (blk?.image) return { src: blk.image.src, alt: blk.image.alt ?? '' };
+        if (pg?.event?.image) return { src: pg.event.image, alt: pg.title ?? '' };
+        for (const x of pg?.blocks ?? []) {
+          const img = x.image ?? (Array.isArray(x.items) ? x.items.find((i) => i.image)?.image : null);
+          if (img?.src) return { src: img.src, alt: img.alt ?? '' };
+        }
+        return undefined;
       };
       // 卡片要有一兩句摘要，不然標題下面一大片留白，沒人想點。
       // 直接從原文開頭取：跳過與標題重複的那一行與純裝飾行，湊到約 60 字為止。
       const teaserOf = (route, title) => {
-        const text = postOf(route)?.text ?? '';
+        const pg = pageByRoute.get(route);
+        // 非原文頁就用頁面自己的描述當摘要
+        const text = postOf(route)?.text ?? pg?.description ?? '';
         // 比對用的骨幹：去掉 emoji、標點、空白與 hashtag，只留文字本身
         const bone = (v) =>
           v
@@ -178,10 +189,13 @@ function resolveData(page, { milestones, posts, podcast, books, travel, atlas, c
           href,
           image: imageOf(href),
           body: teaserOf(href, label),
+          tags: m.tags,
         });
       }
+      // limit: 0 代表全部列出（過往活動總覽頁用）
       const limit = Number.isFinite(block.limit) ? block.limit : 6;
-      return { ...block, items: [...manual, ...auto].slice(0, limit) };
+      const all = [...manual, ...auto];
+      return { ...block, items: limit > 0 ? all.slice(0, limit) : all };
     }
 
     if (block.type === 'cards' && block.source === 'posts') {

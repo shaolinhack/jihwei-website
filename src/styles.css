@@ -1216,3 +1216,27 @@ textarea.field__input { resize: vertical; min-height: 96px; }
   color: var(--blue-hover);
   text-decoration-color: currentColor;
 }
+
+/* 標題與「看全部」連結同一列（仿讀書會官網的最新消息） */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.section-head > :is(h1, h2, h3) { margin: 0; }
+.section-head__link {
+  flex: none;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration-color: var(--blue-line);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.section-head__link:hover,
+.section-head__link:focus-visible {
+  color: var(--blue-hover);
+  text-decoration-color: currentColor;
+}
