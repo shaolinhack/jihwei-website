@@ -117,9 +117,51 @@ function resolveData(page, { milestones, posts, podcast, books, travel, atlas, c
     // 內容檔裡既有的 items 會排在前面（那幾張是手寫文案），其餘自動補滿 limit。
     if (block.type === 'cards' && block.source === '書聚') {
       const pageByRoute = new Map((allPages ?? []).map((pg) => [pg.route, pg]));
+      const postOf = (route) =>
+        (pageByRoute.get(route)?.blocks ?? []).find((x) => x.type === 'post-original');
       const imageOf = (route) => {
-        const blk = (pageByRoute.get(route)?.blocks ?? []).find((x) => x.type === 'post-original');
+        const blk = postOf(route);
         return blk?.image ? { src: blk.image.src, alt: blk.image.alt ?? '' } : undefined;
+      };
+      // 卡片要有一兩句摘要，不然標題下面一大片留白，沒人想點。
+      // 直接從原文開頭取：跳過與標題重複的那一行與純裝飾行，湊到約 60 字為止。
+      const teaserOf = (route, title) => {
+        const text = postOf(route)?.text ?? '';
+        // 比對用的骨幹：去掉 emoji、標點、空白與 hashtag，只留文字本身
+        const bone = (v) =>
+          v
+            .replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{2BFF}\u{FE0F}\u{200B}-\u{200D}]/gu, '')
+            .replace(/[#＃]\S+/g, '')
+            .replace(/[《》【】｜|（）()「」、，。．・·\-－—×xX\s]/g, '');
+        const t = bone(title);
+        const lines = text
+          .split('\n')
+          .map((l) => l.replace(/\u200b/g, '').trim())
+          .filter((l) => bone(l).length >= 8)
+          // 跳過標題行：與標題骨幹互相包含的都算（常見是「🎉社團名｜活動名」）
+          .filter((l) => {
+            const b = bone(l);
+            if (t.includes(b) || b.includes(t)) return true === false;
+            // 標題常被裝飾過（「🥐 HPX 烤箱讀書會｜《麵包小偷》⋯」），直接比對比不到。
+            // 改看字元重疊率：短的那一邊有六成以上的字出現在標題裡就當成標題行。
+            const short = b.length <= t.length ? b : t;
+            const long = b.length <= t.length ? t : b;
+            if (!short) return false;
+            let hit = 0;
+            for (const ch of new Set(short)) if (long.includes(ch)) hit += 1;
+            return hit / new Set(short).size < 0.6;
+          });
+        let out = '';
+        for (const l of lines) {
+          out += l;
+          if (out.length >= 40) break;
+        }
+        if (!out) return undefined;
+        if (out.length <= 64) return out;
+        // 在句子結尾斷，不要卡在半個詞中間
+        const cut = out.slice(0, 64);
+        const stop = Math.max(cut.lastIndexOf('。'), cut.lastIndexOf('！'), cut.lastIndexOf('？'));
+        return stop >= 24 ? cut.slice(0, stop + 1) : `${cut}⋯`;
       };
       const manual = toArrayLocal(block.items);
       const taken = new Set(manual.map((i) => i.href).filter(Boolean));
@@ -130,7 +172,13 @@ function resolveData(page, { milestones, posts, podcast, books, travel, atlas, c
         const [, label, href] = link;
         if (taken.has(href)) continue;
         taken.add(href);
-        auto.push({ meta: `民國 ${m.date}`, title: label, href, image: imageOf(href) });
+        auto.push({
+          meta: `民國 ${m.date}`,
+          title: label,
+          href,
+          image: imageOf(href),
+          body: teaserOf(href, label),
+        });
       }
       const limit = Number.isFinite(block.limit) ? block.limit : 6;
       return { ...block, items: [...manual, ...auto].slice(0, limit) };
