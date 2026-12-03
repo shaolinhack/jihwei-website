@@ -482,8 +482,9 @@ const blocks = {
       ${heading(item.title, 3)}
       ${item.body ? `<p>${inline(item.body)}</p>` : ''}`;
         const dataUntil = dated ? ` data-until="${escapeHtml(item.until)}"` : '';
-        // 篩選用：年份取自 meta 裡的民國年，標籤沿用內容檔的 tags
-        const yr = /(\d{3})\./.exec(item.meta ?? '');
+        // 篩選用：年份優先用 item.year（民國），沒有才從 meta 裡找。
+        // meta 現在顯示西元，不能再靠它推民國年。
+        const yr = item.year ? [null, String(item.year)] : /(\d{3})\./.exec(item.meta ?? '');
         const itemTags = (Array.isArray(item.tags) ? item.tags : item.tags ? [item.tags] : [])
           .map(String)
           .filter(Boolean);

@@ -174,6 +174,33 @@ function resolveData(page, { milestones, posts, podcast, books, travel, atlas, c
         const stop = Math.max(cut.lastIndexOf('。'), cut.lastIndexOf('！'), cut.lastIndexOf('？'));
         return stop >= 24 ? cut.slice(0, stop + 1) : `${cut}⋯`;
       };
+      // 日期與徽章要和手寫的那幾張一致，不然同一排看起來像兩套東西。
+      // 民國轉西元：115.11.29 → 2026/11/29；115.07-08 → 2026/07 – 08
+      const rocDate = (d) => {
+        const m = /^(\d{3})\.(\d{2})(?:\.(\d{2}))?(?:-(\d{2}))?$/.exec(String(d));
+        if (!m) return `民國 ${d}`;
+        const [, roc, mo, day, toMo] = m;
+        const year = Number(roc) + 1911;
+        if (day) return `${year}/${mo}/${day}`;
+        if (toMo) return `${year}/${mo} – ${toMo}`;
+        return `${year}/${mo}`;
+      };
+      // 該場結束時間（當月月底），用來決定徽章要顯示「已結束」還是「即將登場」
+      const endOf = (d) => {
+        const m2 = /^(\d{3})\.(\d{2})(?:\.(\d{2}))?(?:-(\d{2}))?$/.exec(String(d));
+        if (!m2) return undefined;
+        const y = Number(m2[1]) + 1911;
+        const mo = Number(m2[4] ?? m2[2]);
+        return new Date(y, mo, 0, 23, 59, 59).toISOString();
+      };
+      // 這一排全是辦過的活動，但還是依日期判斷，之後新增未來場次才不會標錯
+      const isPast = (d) => {
+        const m = /^(\d{3})\.(\d{2})/.exec(String(d));
+        if (!m) return true;
+        const end = new Date(Number(m[1]) + 1911, Number(m[2]), 1);
+        return Date.now() > end.getTime();
+      };
+
       const manual = toArrayLocal(block.items);
       const taken = new Set(manual.map((i) => i.href).filter(Boolean));
       const auto = [];
@@ -184,7 +211,13 @@ function resolveData(page, { milestones, posts, podcast, books, travel, atlas, c
         if (taken.has(href)) continue;
         taken.add(href);
         auto.push({
-          meta: `民國 ${m.date}`,
+          meta: rocDate(m.date),
+          // 走和手寫卡片同一條路：until + badgeDone，才會套到「已結束」的灰色樣式。
+          // 只給 badge 不給 until 會被當成進行中，變成紅色。
+          until: endOf(m.date),
+          badgeDone: '已結束',
+          badge: isPast(m.date) ? '已結束' : '即將登場',
+          year: /^(\d{3})/.exec(String(m.date))?.[1],
           title: label,
           href,
           image: imageOf(href),
