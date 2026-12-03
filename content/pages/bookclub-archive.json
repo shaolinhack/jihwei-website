@@ -1,0 +1,73 @@
+{
+  "title": "過往活動",
+  "description": "HPX 高雄讀書會歷年辦過的書聚、輕鬆聚與講座，一頁看完。每一場都收了當初發在社團的原文與主視覺。",
+  "route": "/bookclub/archive",
+  "_說明": [
+    "卡片由 content/milestones.json 的「書聚」自動產生（source: 書聚、limit: 0 代表全部），",
+    "圖片沿用各活動頁 post-original 區塊的圖，不必在這裡另外維護。"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "eyebrow": "HPX 高雄讀書會",
+      "title": "過往活動",
+      "level": 1,
+      "body": [
+        "歷年辦過的書聚、輕鬆聚與講座，一頁看完。點任何一場，看到的就是當初發在社團的原文——一字未改。"
+      ],
+      "actions": [
+        {
+          "label": "← 回讀書會",
+          "href": "/bookclub"
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "source": "書聚",
+      "limit": 0,
+      "background": "subtle",
+      "filter": true,
+      "filterGroups": [
+        {
+          "label": "111～115 年",
+          "from": 111,
+          "to": 115
+        },
+        {
+          "label": "107～110 年",
+          "from": 107,
+          "to": 110
+        }
+      ],
+      "filterTags": [
+        {
+          "label": "輕鬆聚",
+          "tag": "輕鬆聚"
+        },
+        {
+          "label": "講座",
+          "tag": "講座"
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "title": "想看更完整的紀錄",
+      "body": [
+        "讀書會官網有每一場的活動頁、報名與當天紀錄。"
+      ],
+      "actions": [
+        {
+          "label": "HPX 高雄讀書會官網",
+          "href": "https://www.hpxkh.com/",
+          "variant": "primary"
+        },
+        {
+          "label": "回讀書會時間軸",
+          "href": "/bookclub"
+        }
+      ]
+    }
+  ]
+}

@@ -448,6 +448,7 @@ const blocks = {
 
   /** 卡片列表（服務項目、作品集、文章…） */
   cards(b) {
+    const rawItems = toArray(b.items);
     const items = toArray(b.items)
       .map((item) => {
         // until 之前算「進行中」，之後算「已結束」。這裡先在建置時算一次，
@@ -481,17 +482,72 @@ const blocks = {
       ${heading(item.title, 3)}
       ${item.body ? `<p>${inline(item.body)}</p>` : ''}`;
         const dataUntil = dated ? ` data-until="${escapeHtml(item.until)}"` : '';
+        // 篩選用：年份取自 meta 裡的民國年，標籤沿用內容檔的 tags
+        const yr = /(\d{3})\./.exec(item.meta ?? '');
+        const itemTags = (Array.isArray(item.tags) ? item.tags : item.tags ? [item.tags] : [])
+          .map(String)
+          .filter(Boolean);
+        const dataFilter =
+          (yr ? ` data-year="${yr[1]}"` : '') +
+          (itemTags.length ? ` data-tags="${escapeHtml(itemTags.join(' '))}"` : '');
         return item.href
-          ? `<a class="${cls}" href="${escapeHtml(item.href)}"${dataUntil}>${inner}
+          ? `<a class="${cls}" href="${escapeHtml(item.href)}"${dataUntil}${dataFilter}>${inner}
     </a>`
-          : `<article class="${cls}"${dataUntil}>${inner}
+          : `<article class="${cls}"${dataUntil}${dataFilter}>${inner}
     </article>`;
       })
       .join('\n    ');
 
-    const intro = [eyebrow(b.eyebrow), heading(b.title), b.body ? paragraphs(b.body) : '']
+    // headerAction 是標題同一列右邊的小連結。標題與連結要對齊，
+    // 所以包一層 section-head，不能只是把連結塞進 prose 裡。
+    const head = b.headerAction?.href
+      ? `<div class="section-head">
+        ${heading(b.title)}
+        <a class="section-head__link" href="${escapeHtml(b.headerAction.href)}">${escapeHtml(
+          b.headerAction.label ?? ''
+        )}</a>
+      </div>`
+      : heading(b.title);
+    const intro = [eyebrow(b.eyebrow), head, b.body ? paragraphs(b.body) : '']
       .filter(Boolean)
       .join('\n      ');
+
+    // 篩選列：沿用時間軸那一套 class 與腳本（腳本會自己找同層的 .cards）
+    const cardYears = [...new Set(rawItems.map((i) => /(\d{3})\./.exec(i.meta ?? '')?.[1]).filter(Boolean))]
+      .sort()
+      .reverse();
+    const yearBtns = toArray(b.filterGroups).length
+      ? toArray(b.filterGroups)
+          .map(
+            (g) =>
+              `<button type="button" data-from="${g.from}" data-to="${g.to}" aria-pressed="false">` +
+              `${escapeHtml(g.label)}</button>`
+          )
+          .join('\n      ')
+      : cardYears
+          .map((y) => `<button type="button" data-from="${y}" data-to="${y}" aria-pressed="false">${y} 年</button>`)
+          .join('\n      ');
+    const tagBtns = toArray(b.filterTags)
+      .map((t) => {
+        const name = typeof t === 'string' ? t : t.tag;
+        const label = typeof t === 'string' ? t : t.label ?? t.tag;
+        const count = rawItems.filter((i) => {
+          const tg = Array.isArray(i.tags) ? i.tags : i.tags ? [i.tags] : [];
+          return tg.map(String).includes(name);
+        }).length;
+        if (!count) return '';
+        return `<button type="button" data-tag="${escapeHtml(name)}" aria-pressed="false">` +
+          `${escapeHtml(label)}<span class="timeline-filter__count">${count}</span></button>`;
+      })
+      .filter(Boolean)
+      .join('\n      ');
+    const cardFilter = b.filter
+      ? `<div class="timeline-filter" role="group" aria-label="篩選條件">
+      <button type="button" data-all="true" aria-pressed="true">全部</button>
+      ${yearBtns}
+      ${tagBtns}
+    </div>`
+      : '';
 
     return `<section class="${sectionClass(b)}">
   <div class="container">${
@@ -502,6 +558,7 @@ const blocks = {
     </div>`
         : ''
     }
+    ${cardFilter}
     <div class="cards${b.ratio === 'square' ? ' cards--square' : ''}${
       // 白名單：class 名稱來自內容檔，不能讓它直接寫進 HTML
       ['quotes', 'swipe'].includes(b.style) ? ` cards--${b.style}` : ''
@@ -1201,8 +1258,9 @@ const BEHAVIOUR_SCRIPT = `<script>
   })();
 
   document.querySelectorAll('.timeline-filter').forEach(function (group) {
-    var timeline = group.parentElement.querySelector('.timeline');
+    var timeline = group.parentElement.querySelector('.timeline, .cards');
     if (!timeline) return;
+    var ITEM = '.timeline__item, .card';
     group.addEventListener('click', function (event) {
       var button = event.target.closest('button');
       if (!button) return;
@@ -1213,7 +1271,7 @@ const BEHAVIOUR_SCRIPT = `<script>
       group.querySelectorAll('button').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b === button));
       });
-      timeline.querySelectorAll('.timeline__item').forEach(function (item) {
+      timeline.querySelectorAll(ITEM).forEach(function (item) {
         if (all) {
           item.hidden = false;
         } else if (tag) {
@@ -1228,7 +1286,7 @@ const BEHAVIOUR_SCRIPT = `<script>
       // 同時強制顯示：這些項目可能從未進入過視窗、淡入動畫還沒觸發，
       // 篩選後會變成「佔著位置卻看不見」，在時間軸上留下一段空白。
       var visible = 0;
-      timeline.querySelectorAll('.timeline__item').forEach(function (item) {
+      timeline.querySelectorAll(ITEM).forEach(function (item) {
         if (item.hidden) return;
         item.dataset.side = visible % 2 === 0 ? 'left' : 'right';
         item.classList.add('is-visible');
