@@ -1254,3 +1254,22 @@ textarea.field__input { resize: vertical; min-height: 96px; }
   color: var(--blue); background: var(--blue-wash);
   border-color: var(--blue-line); font-weight: 600;
 }
+
+/* ── 中文斷行 ─────────────────────────────────────────────
+   瀏覽器可以在任兩個漢字之間斷行，長標題常常斷在詞中間。
+   這裡分兩層處理：
+   1. line-break: strict —— 瀏覽器內建的中日韓規則，行首不出現
+      」》，。等標點，行尾不出現「《（
+   2. .nb —— 建置時包好的「整塊不可斷」：括號內容與專有名詞
+      （見 render.mjs 的 nowrapSpans）
+   text-wrap 讓剩下的斷點盡量平均，避免最後一行只剩一兩個字。 */
+:is(h1, h2, h3, h4, .timeline__title, .card h3) {
+  line-break: strict;
+  text-wrap: balance;
+  word-break: auto-phrase;   /* 支援的瀏覽器會再依詞組斷，不支援就忽略 */
+}
+p, li, .fbpost__text {
+  line-break: strict;
+  text-wrap: pretty;
+}
+.nb { white-space: nowrap; }
