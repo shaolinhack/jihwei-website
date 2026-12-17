@@ -121,8 +121,45 @@ function actions(list) {
   return `<div class="actions">\n      ${buttons}\n    </div>`;
 }
 
+/**
+ * 中文斷行：瀏覽器可以在任兩個漢字之間斷，所以長標題常常斷在詞中間
+ * （《麵包小偷》被切成「麵包小」「偷》」）。字典斷詞對專有名詞不準，
+ * 所以這裡用兩條確定性規則，在建置時就把不該斷的地方綁死：
+ *
+ *   1. 括號內整塊不斷 —— 《》「」【】〈〉
+ *   2. 名單上的專有名詞整塊不斷 —— 社群與活動名稱，瀏覽器沒有字典認得出來
+ *
+ * 標點本身不孤立（行首不出現 》」）交給 CSS 的 line-break: strict。
+ */
+const NO_BREAK_TERMS = [
+  '好南人Fun學趣', '好南人fun學趣', '好南人 Fun 學趣',
+  'HPX高雄讀書會', 'HPX 高雄讀書會', 'HPXKH', 'HP10KH', 'HP9KH', 'HP8KH', 'HP7KH', 'HP6KH', 'HP2TN',
+  'VIBE CODING', '烤箱讀書會', '職人分享會', '新人小聚', '輕鬆聚', '主題式閱讀',
+  '實踐分享會', '聯合大聚', '年度大聚', '書出桌遊', '短影音實踐團',
+];
+
+function nowrapSpans(html) {
+  if (!html) return html;
+  // 只處理標籤與 HTML 實體以外的文字，免得把 <a href> 或 &quot; 切壞
+  return html
+    .split(/(<[^>]*>|&[a-zA-Z#0-9]+;)/)
+    .map((part, i) => {
+      if (i % 2 === 1) return part; // 標籤或實體，原樣放回
+      let out = part;
+      // 括號整塊
+      out = out.replace(/([《「【〈][^》」】〉]{1,24}[》」】〉])/g, '<span class="nb">$1</span>');
+      // 專有名詞（長的先換，避免短的先吃掉）
+      for (const term of [...NO_BREAK_TERMS].sort((a, b) => b.length - a.length)) {
+        if (!out.includes(term)) continue;
+        out = out.split(term).join(`<span class="nb">${term}</span>`);
+      }
+      return out;
+    })
+    .join('');
+}
+
 const heading = (text, level = 2) =>
-  text ? `<h${level}>${inline(text)}</h${level}>` : '';
+  text ? `<h${level}>${nowrapSpans(inline(text))}</h${level}>` : '';
 
 const eyebrow = (text) => (text ? `<p class="eyebrow">${escapeHtml(text)}</p>` : '');
 
@@ -915,7 +952,7 @@ const blocks = {
         }>
       <span class="timeline__marker"></span>
       <p class="timeline__date">${escapeHtml(item.date)}</p>
-      <h3 class="timeline__title">${inline(item.title)}</h3>
+      <h3 class="timeline__title">${nowrapSpans(inline(item.title))}</h3>
       ${sub.length ? `<ul class="timeline__list">${sub.map((x) => `<li>${inline(x)}</li>`).join('')}</ul>` : ''}
     </li>`;
       })
